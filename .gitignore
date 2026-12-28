@@ -10,3 +10,5 @@ node_modules/
 .claude
 .github
 reports/
+.playwright/
+allure-results/
