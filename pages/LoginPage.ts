@@ -1,5 +1,6 @@
 import { Page, Locator } from '@playwright/test';
-
+import dotenv from 'dotenv'
+dotenv.config()
 export class LoginPage {
     private readonly page: Page;
 
@@ -63,8 +64,8 @@ export class LoginPage {
      * @param password - Password
      */
     async login(email: string, password: string): Promise<void> {
-        await this.setEmail(email);
-        await this.setPassword(password);
+        await this.setEmail(process.env.APP_EMAIL!);
+        await this.setPassword(process.env.APP_PASSWORD!);
         await this.clickLogin();
     }
 
