@@ -59,6 +59,8 @@ jobs:
 
     - name: Run Playwright Tests
       shell: pwsh
+      env:
+        CI: "1"
       run: |
         $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
         $browser = "${{ github.event.inputs.browser || 'chromium' }}"
@@ -80,8 +82,7 @@ jobs:
         }
 
         npx playwright test @arguments
-      env:
-      CI: "1"
+      
 
     - name: Upload Playwright HTML Report
       if: always()
