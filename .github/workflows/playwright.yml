@@ -57,31 +57,43 @@ jobs:
     - name: Create .env File
       run: Copy-Item .env.example .env
 
+
     - name: Run Playwright Tests
-      shell: pwsh
-      env:
-        CI: "1"
       run: |
         $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
         $browser = "${{ github.event.inputs.browser || 'chromium' }}"
         $mode = "${{ github.event.inputs.mode || 'headless' }}"
-
-        $tag = $suite -replace '^test:', ''
+        $tag = $suite -replace 'test:', ''
         $browserFlag = "--project=$browser"
+        $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
+        npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot --output=test-results
+      env:
+        CI: "1"
+    # - name: Run Playwright Tests
+    #   shell: pwsh
+    #   env:
+    #     CI: "1"
+    #   run: |
+    #     $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+    #     $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+    #     $mode = "${{ github.event.inputs.mode || 'headless' }}"
 
-        $arguments = @(
-          '--grep'
-          "@$tag"
-          $browserFlag
-          '--reporter=dot'
-          '--output=test-results'
-        )
+    #     $tag = $suite -replace '^test:', ''
+    #     $browserFlag = "--project=$browser"
 
-        if ($mode -eq 'headed') {
-          $arguments += '--headed'
-        }
+    #     $arguments = @(
+    #       '--grep'
+    #       "@$tag"
+    #       $browserFlag
+    #       '--reporter=dot'
+    #       '--output=test-results'
+    #     )
 
-        npx playwright test @arguments
+    #     if ($mode -eq 'headed') {
+    #       $arguments += '--headed'
+    #     }
+
+    #     npx playwright test @arguments
       
 
     - name: Upload Playwright HTML Report
