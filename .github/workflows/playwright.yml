@@ -58,16 +58,30 @@ jobs:
       run: Copy-Item .env.example .env
 
     - name: Run Playwright Tests
-      run:
+      shell: pwsh
+      run: |
         $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
         $browser = "${{ github.event.inputs.browser || 'chromium' }}"
         $mode = "${{ github.event.inputs.mode || 'headless' }}"
-        $tag = $suite -replace 'test:', ''
+
+        $tag = $suite -replace '^test:', ''
         $browserFlag = "--project=$browser"
-        $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
-        npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot --output=test-results
+
+        $arguments = @(
+          '--grep'
+          "@$tag"
+          $browserFlag
+          '--reporter=dot'
+          '--output=test-results'
+        )
+
+        if ($mode -eq 'headed') {
+          $arguments += '--headed'
+        }
+
+        npx playwright test @arguments
       env:
-        CI: "1"
+      CI: "1"
 
     - name: Upload Playwright HTML Report
       if: always()
@@ -93,3 +107,15 @@ jobs:
         path: allure-results/
         retention-days: 30
 
+
+    # - name: Run Playwright Tests
+    #   run: |
+    #     $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+    #     $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+    #     $mode = "${{ github.event.inputs.mode || 'headless' }}"
+    #     $tag = $suite -replace 'test:', ''
+    #     $browserFlag = "--project=$browser"
+    #     $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
+    #     npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot --output=test-results
+    #   env:
+    #     CI: "1"
