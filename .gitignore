@@ -8,8 +8,8 @@ node_modules/
 /playwright/.auth/
 .env
 .claude
-.github
 reports/
 .playwright/
 allure-results/
+custom-report/
 custom-report/
